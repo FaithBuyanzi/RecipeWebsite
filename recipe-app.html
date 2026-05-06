@@ -1,0 +1,855 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Recipe Haven - Discover Delicious Recipes</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            color: white;
+            margin-bottom: 40px;
+            animation: fadeInDown 0.6s ease;
+        }
+
+        h1 {
+            font-size: 3em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .subtitle {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+
+        .controls {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            margin-bottom: 30px;
+            animation: fadeInUp 0.6s ease;
+        }
+
+        .search-bar {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .search-input {
+            flex: 1;
+            min-width: 250px;
+            padding: 12px 20px;
+            border: 2px solid #e0e0e0;
+            border-radius: 25px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .filters {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .filter-label {
+            font-weight: 600;
+            color: #333;
+        }
+
+        .filter-btn {
+            padding: 10px 20px;
+            border: 2px solid #667eea;
+            background: white;
+            color: #667eea;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s ease;
+            font-weight: 500;
+        }
+
+        .filter-btn:hover {
+            background: #f5f7ff;
+            transform: translateY(-2px);
+        }
+
+        .filter-btn.active {
+            background: #667eea;
+            color: white;
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+
+        .recipe-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 25px;
+            animation: fadeIn 0.8s ease;
+        }
+
+        .recipe-card {
+            
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.15);
+            transition: all 0.3s ease;
+            cursor: pointer;
+            position: relative;
+        }
+
+        .recipe-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 40px rgba(0,0,0,0.25);
+        }
+
+        .recipe-image {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+        .recipe-content {
+            padding: 20px;
+        }
+
+        .recipe-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 10px;
+        }
+
+        .recipe-title {
+            font-size: 1.4em;
+            color: #333;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+
+        .favorite-btn {
+            background: none;
+            border: none;
+            font-size: 1.8em;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            padding: 0;
+            line-height: 1;
+        }
+
+        .favorite-btn:hover {
+            transform: scale(1.2);
+        }
+
+        .cuisine-tag {
+            display: inline-block;
+            padding: 5px 12px;
+            background: #f0f0f0;
+            color: #667eea;
+            border-radius: 15px;
+            font-size: 0.85em;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+
+        .recipe-meta {
+            display: flex;
+            gap: 15px;
+            color: #666;
+            font-size: 0.9em;
+            margin-top: 12px;
+        }
+
+        .recipe-meta span {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.7);
+            z-index: 1000;
+            overflow-y: auto;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .modal.active {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 20px;
+            max-width: 800px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+            position: relative;
+            animation: slideUp 0.4s ease;
+        }
+
+        .modal-header {
+            position: relative;
+            height: 300px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 20px 20px 0 0;
+        }
+
+        .close-btn {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: white;
+            border: none;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            font-size: 24px;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+            transition: all 0.3s ease;
+            z-index: 10;
+        }
+
+        .close-btn:hover {
+            transform: rotate(90deg);
+            background: #f5f5f5;
+        }
+
+        .modal-body {
+            padding: 30px;
+        }
+
+        .modal-title {
+            font-size: 2.2em;
+            color: #333;
+            margin-bottom: 15px;
+        }
+
+        .modal-meta {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 25px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+
+        .modal-meta-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: #666;
+        }
+
+        .section-title {
+            font-size: 1.5em;
+            color: #333;
+            margin: 25px 0 15px 0;
+            padding-left: 15px;
+            border-left: 4px solid #667eea;
+        }
+
+        .ingredients-list, .instructions-list {
+            list-style: none;
+            padding: 0;
+        }
+
+        .ingredients-list li {
+            padding: 12px 15px;
+            margin-bottom: 8px;
+            background: #f8f9ff;
+            border-radius: 8px;
+            border-left: 3px solid #667eea;
+        }
+
+        .instructions-list li {
+            padding: 15px;
+            margin-bottom: 12px;
+            background: #f8f9ff;
+            border-radius: 8px;
+            position: relative;
+            padding-left: 50px;
+        }
+
+        .instructions-list li::before {
+            content: attr(data-step);
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: #667eea;
+            color: white;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 0.9em;
+        }
+
+        .no-results {
+            text-align: center;
+            color: white;
+            font-size: 1.5em;
+            padding: 60px 20px;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2em;
+            }
+
+            .recipe-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .modal-content {
+                margin: 20px;
+            }
+
+            .filters {
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🍳 Recipe Haven</h1>
+            <p class="subtitle">Discover delicious recipes from around the world</p>
+        </header>
+
+        <div class="controls">
+            <div class="search-bar">
+                <input type="text" class="search-input" id="searchInput" placeholder="🔍 Search recipes...">
+            </div>
+            <div class="filters">
+                <span class="filter-label">Filter by cuisine:</span>
+                <button class="filter-btn active" data-cuisine="all">All</button>
+                <button class="filter-btn" data-cuisine="Italian">Italian</button>
+                <button class="filter-btn" data-cuisine="Mexican">Mexican</button>
+                <button class="filter-btn" data-cuisine="Asian">Asian</button>
+                <button class="filter-btn" data-cuisine="American">American</button>
+                <button class="filter-btn" data-cuisine="Mediterranean">Mediterranean</button>
+                <button class="filter-btn" data-cuisine="favorites">❤️ Favorites</button>
+            </div>
+        </div>
+
+        <div class="recipe-grid" id="recipeGrid"></div>
+        <div class="no-results" id="noResults" style="display: none;">
+            No recipes found. Try a different search or filter!
+        </div>
+    </div>
+
+    <div class="modal" id="recipeModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button class="close-btn" onclick="closeModal()">&times;</button>
+            </div>
+            <div class="modal-body" id="modalBody"></div>
+        </div>
+    </div>
+
+    <script>
+        const recipes = [
+            {
+                id: 1,
+                name: "Classic Margherita Pizza",
+                cuisine: "Italian",
+                time: "30 min",
+                difficulty: "Easy",
+                servings: 4,
+                ingredients: [
+                    "2 cups all-purpose flour",
+                    "1 tsp active dry yeast",
+                    "1 cup warm water",
+                    "2 tbsp olive oil",
+                    "1 tsp salt",
+                    "1 cup tomato sauce",
+                    "8 oz fresh mozzarella",
+                    "Fresh basil leaves",
+                    "Salt and pepper to taste"
+                ],
+                instructions: [
+                    "Mix flour, yeast, warm water, olive oil, and salt. Knead for 10 minutes until smooth.",
+                    "Let the dough rise in a warm place for 1 hour until doubled in size.",
+                    "Preheat oven to 475°F (245°C).",
+                    "Roll out dough into a circle and place on a pizza stone or baking sheet.",
+                    "Spread tomato sauce evenly, add torn mozzarella, and season.",
+                    "Bake for 12-15 minutes until crust is golden and cheese is bubbly.",
+                    "Top with fresh basil leaves and serve immediately."
+                ]
+            },
+            {
+                id: 2,
+                name: "Spicy Chicken Tacos",
+                cuisine: "Mexican",
+                time: "25 min",
+                difficulty: "Easy",
+                servings: 4,
+                ingredients: [
+                    "1 lb chicken breast, diced",
+                    "2 tbsp taco seasoning",
+                    "1 tbsp olive oil",
+                    "8 soft tortillas",
+                    "1 cup shredded lettuce",
+                    "1 cup diced tomatoes",
+                    "1/2 cup sour cream",
+                    "1 cup shredded cheddar cheese",
+                    "1 lime, cut into wedges",
+                    "Fresh cilantro"
+                ],
+                instructions: [
+                    "Heat olive oil in a large skillet over medium-high heat.",
+                    "Add diced chicken and cook for 5-6 minutes until golden.",
+                    "Sprinkle taco seasoning and add 1/4 cup water. Stir and cook for 3 minutes.",
+                    "Warm tortillas in a dry pan or microwave.",
+                    "Assemble tacos with chicken, lettuce, tomatoes, cheese, and sour cream.",
+                    "Garnish with cilantro and serve with lime wedges."
+                ]
+            },
+            {
+                id: 3,
+                name: "Pad Thai Noodles",
+                cuisine: "Asian",
+                time: "35 min",
+                difficulty: "Medium",
+                servings: 4,
+                ingredients: [
+                    "8 oz rice noodles",
+                    "2 tbsp vegetable oil",
+                    "2 eggs, beaten",
+                    "8 oz shrimp or chicken",
+                    "3 cloves garlic, minced",
+                    "3 tbsp fish sauce",
+                    "2 tbsp tamarind paste",
+                    "2 tbsp brown sugar",
+                    "1/4 cup peanuts, crushed",
+                    "2 cups bean sprouts",
+                    "3 green onions, chopped",
+                    "Lime wedges"
+                ],
+                instructions: [
+                    "Soak rice noodles in warm water for 30 minutes, then drain.",
+                    "Heat oil in a wok over high heat. Add eggs and scramble, then set aside.",
+                    "Cook shrimp/chicken until done, then add garlic and stir for 30 seconds.",
+                    "Add drained noodles, fish sauce, tamarind paste, and sugar. Toss well.",
+                    "Add scrambled eggs back and mix everything together.",
+                    "Add bean sprouts and green onions, toss for 1 minute.",
+                    "Serve topped with crushed peanuts and lime wedges."
+                ]
+            },
+            {
+                id: 4,
+                name: "Classic Cheeseburger",
+                cuisine: "American",
+                time: "20 min",
+                difficulty: "Easy",
+                servings: 4,
+                ingredients: [
+                    "1.5 lbs ground beef (80/20)",
+                    "Salt and pepper",
+                    "4 burger buns",
+                    "4 slices cheddar cheese",
+                    "Lettuce leaves",
+                    "Tomato slices",
+                    "Red onion slices",
+                    "Pickles",
+                    "Ketchup and mustard",
+                    "2 tbsp butter"
+                ],
+                instructions: [
+                    "Divide beef into 4 equal portions and shape into patties. Season both sides with salt and pepper.",
+                    "Heat a skillet or grill to medium-high heat.",
+                    "Cook patties for 4-5 minutes per side for medium doneness.",
+                    "Add cheese slices in the last minute of cooking and cover to melt.",
+                    "Toast buns with butter until golden.",
+                    "Assemble burgers with lettuce, tomato, onion, pickles, and condiments.",
+                    "Serve immediately with fries or chips."
+                ]
+            },
+            {
+                id: 5,
+                name: "Greek Salad",
+                cuisine: "Mediterranean",
+                time: "15 min",
+                difficulty: "Easy",
+                servings: 4,
+                ingredients: [
+                    "4 cups romaine lettuce, chopped",
+                    "2 large tomatoes, diced",
+                    "1 cucumber, sliced",
+                    "1/2 red onion, thinly sliced",
+                    "1 cup Kalamata olives",
+                    "1 cup feta cheese, crumbled",
+                    "1/4 cup olive oil",
+                    "2 tbsp red wine vinegar",
+                    "1 tsp dried oregano",
+                    "Salt and pepper to taste"
+                ],
+                instructions: [
+                    "In a large bowl, combine lettuce, tomatoes, cucumber, and red onion.",
+                    "Add Kalamata olives and crumbled feta cheese.",
+                    "In a small bowl, whisk together olive oil, red wine vinegar, oregano, salt, and pepper.",
+                    "Pour dressing over salad and toss gently to combine.",
+                    "Let sit for 5 minutes to allow flavors to meld.",
+                    "Serve immediately as a side or light main course."
+                ]
+            },
+            {
+                id: 6,
+                name: "Chicken Parmesan",
+                cuisine: "Italian",
+                time: "45 min",
+                difficulty: "Medium",
+                servings: 4,
+                ingredients: [
+                    "4 chicken breasts",
+                    "1 cup breadcrumbs",
+                    "1/2 cup grated Parmesan",
+                    "2 eggs, beaten",
+                    "2 cups marinara sauce",
+                    "2 cups mozzarella cheese",
+                    "1/4 cup flour",
+                    "1/4 cup olive oil",
+                    "Fresh basil",
+                    "Salt and pepper"
+                ],
+                instructions: [
+                    "Pound chicken breasts to even thickness. Season with salt and pepper.",
+                    "Set up breading station: flour, beaten eggs, and breadcrumbs mixed with Parmesan.",
+                    "Dredge each chicken piece in flour, dip in egg, then coat with breadcrumb mixture.",
+                    "Heat olive oil in a large skillet. Fry chicken for 4-5 minutes per side until golden.",
+                    "Transfer chicken to a baking dish. Top with marinara sauce and mozzarella.",
+                    "Bake at 375°F (190°C) for 20 minutes until cheese is melted and bubbly.",
+                    "Garnish with fresh basil and serve with pasta."
+                ]
+            },
+            {
+                id: 7,
+                name: "Beef Burrito Bowl",
+                cuisine: "Mexican",
+                time: "30 min",
+                difficulty: "Easy",
+                servings: 4,
+                ingredients: [
+                    "1 lb ground beef",
+                    "2 cups cooked rice",
+                    "1 can black beans, drained",
+                    "1 cup corn",
+                    "1 cup salsa",
+                    "1 cup shredded cheese",
+                    "1 avocado, sliced",
+                    "Sour cream",
+                    "Lime wedges",
+                    "Cilantro"
+                ],
+                instructions: [
+                    "Cook ground beef in a skillet, season with cumin, chili powder, salt, and pepper.",
+                    "Warm black beans and corn in separate pans.",
+                    "Prepare rice according to package instructions.",
+                    "Assemble bowls: start with rice, add beef, beans, and corn.",
+                    "Top with salsa, shredded cheese, and avocado slices.",
+                    "Add a dollop of sour cream and garnish with cilantro.",
+                    "Serve with lime wedges on the side."
+                ]
+            },
+            {
+                id: 8,
+                name: "Teriyaki Salmon",
+                cuisine: "Asian",
+                time: "25 min",
+                difficulty: "Easy",
+                servings: 4,
+                ingredients: [
+                    "4 salmon fillets",
+                    "1/4 cup soy sauce",
+                    "2 tbsp honey",
+                    "2 tbsp rice vinegar",
+                    "1 tbsp sesame oil",
+                    "2 cloves garlic, minced",
+                    "1 tsp grated ginger",
+                    "Sesame seeds",
+                    "Green onions, chopped",
+                    "Steamed rice and vegetables"
+                ],
+                instructions: [
+                    "Mix soy sauce, honey, rice vinegar, sesame oil, garlic, and ginger in a bowl.",
+                    "Marinate salmon fillets for 15 minutes (or up to 2 hours).",
+                    "Preheat oven to 400°F (200°C) or heat a skillet over medium-high.",
+                    "If baking: place salmon on a lined baking sheet and bake for 12-15 minutes.",
+                    "If pan-searing: cook skin-side down for 4-5 minutes, flip, and cook 3-4 minutes more.",
+                    "Brush with extra teriyaki sauce while cooking.",
+                    "Garnish with sesame seeds and green onions. Serve with rice and steamed vegetables."
+                ]
+            },
+            {
+                id: 9,
+                name: "BBQ Pulled Pork Sandwich",
+                cuisine: "American",
+                time: "4 hours",
+                difficulty: "Medium",
+                servings: 8,
+                ingredients: [
+                    "3 lbs pork shoulder",
+                    "2 cups BBQ sauce",
+                    "1 onion, sliced",
+                    "4 cloves garlic",
+                    "2 tbsp brown sugar",
+                    "1 tbsp paprika",
+                    "8 burger buns",
+                    "Coleslaw",
+                    "Pickles",
+                    "Salt and pepper"
+                ],
+                instructions: [
+                    "Rub pork shoulder with paprika, brown sugar, salt, and pepper.",
+                    "Place in slow cooker with onion, garlic, and 1 cup BBQ sauce.",
+                    "Cook on low for 8 hours or high for 4-5 hours until meat is tender.",
+                    "Remove pork and shred with two forks.",
+                    "Mix shredded pork with remaining BBQ sauce.",
+                    "Toast burger buns and pile with pulled pork.",
+                    "Top with coleslaw and pickles. Serve immediately."
+                ]
+            },
+            {
+                id: 10,
+                name: "Mediterranean Hummus Bowl",
+                cuisine: "Mediterranean",
+                time: "20 min",
+                difficulty: "Easy",
+                servings: 4,
+                ingredients: [
+                    "2 cups hummus",
+                    "2 cups cooked quinoa",
+                    "2 cups cherry tomatoes, halved",
+                    "1 cucumber, diced",
+                    "1 cup chickpeas, roasted",
+                    "1/2 cup feta cheese",
+                    "1/4 cup olive oil",
+                    "2 tbsp lemon juice",
+                    "Fresh parsley",
+                    "Pita bread"
+                ],
+                instructions: [
+                    "Roast chickpeas with olive oil and spices at 400°F for 20 minutes.",
+                    "Cook quinoa according to package instructions.",
+                    "Arrange quinoa in bowls as a base.",
+                    "Add generous scoops of hummus to each bowl.",
+                    "Top with tomatoes, cucumber, roasted chickpeas, and feta.",
+                    "Drizzle with olive oil and lemon juice.",
+                    "Garnish with parsley and serve with warm pita bread."
+                ]
+            }
+        ];
+
+        let favorites = JSON.parse(localStorage.getItem('favorites')) || [];
+        let currentFilter = 'all';
+        let searchTerm = '';
+
+        function renderRecipes() {
+            const grid = document.getElementById('recipeGrid');
+            const noResults = document.getElementById('noResults');
+            
+            let filtered = recipes.filter(recipe => {
+                const matchesSearch = recipe.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                                    recipe.cuisine.toLowerCase().includes(searchTerm.toLowerCase());
+                const matchesFilter = currentFilter === 'all' || 
+                                     recipe.cuisine === currentFilter ||
+                                     (currentFilter === 'favorites' && favorites.includes(recipe.id));
+                return matchesSearch && matchesFilter;
+            });
+
+            if (filtered.length === 0) {
+                grid.style.display = 'none';
+                noResults.style.display = 'block';
+                return;
+            }
+
+            grid.style.display = 'grid';
+            noResults.style.display = 'none';
+
+            grid.innerHTML = filtered.map(recipe => `
+                <div class="recipe-card" onclick="openRecipe(${recipe.id})">
+                    <div class="recipe-image"></div>
+                    <div class="recipe-content">
+                        <div class="recipe-header">
+                            <div>
+                                <h3 class="recipe-title">${recipe.name}</h3>
+                                <span class="cuisine-tag">${recipe.cuisine}</span>
+                            </div>
+                            <button class="favorite-btn" onclick="toggleFavorite(event, ${recipe.id})">
+                                ${favorites.includes(recipe.id) ? '❤️' : '🤍'}
+                            </button>
+                        </div>
+                        <div class="recipe-meta">
+                            <span>⏱️ ${recipe.time}</span>
+                            <span>👨‍🍳 ${recipe.difficulty}</span>
+                            <span>🍽️ ${recipe.servings} servings</span>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function toggleFavorite(event, id) {
+            event.stopPropagation();
+            const index = favorites.indexOf(id);
+            if (index > -1) {
+                favorites.splice(index, 1);
+            } else {
+                favorites.push(id);
+            }
+            localStorage.setItem('favorites', JSON.stringify(favorites));
+            renderRecipes();
+        }
+
+        function openRecipe(id) {
+            const recipe = recipes.find(r => r.id === id);
+            const modal = document.getElementById('recipeModal');
+            const modalBody = document.getElementById('modalBody');
+
+            modalBody.innerHTML = `
+                <h2 class="modal-title">${recipe.name}</h2>
+                <div class="modal-meta">
+                    <div class="modal-meta-item">
+                        <strong>⏱️ Time:</strong> ${recipe.time}
+                    </div>
+                    <div class="modal-meta-item">
+                        <strong>👨‍🍳 Difficulty:</strong> ${recipe.difficulty}
+                    </div>
+                    <div class="modal-meta-item">
+                        <strong>🍽️ Servings:</strong> ${recipe.servings}
+                    </div>
+                    <div class="modal-meta-item">
+                        <strong>🌍 Cuisine:</strong> ${recipe.cuisine}
+                    </div>
+                </div>
+
+                <h3 class="section-title">Ingredients</h3>
+                <ul class="ingredients-list">
+                    ${recipe.ingredients.map(ing => `<li>${ing}</li>`).join('')}
+                </ul>
+
+                <h3 class="section-title">Instructions</h3>
+                <ol class="instructions-list">
+                    ${recipe.instructions.map((inst, idx) => 
+                        `<li data-step="${idx + 1}">${inst}</li>`
+                    ).join('')}
+                </ol>
+            `;
+
+            modal.classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeModal() {
+            const modal = document.getElementById('recipeModal');
+            modal.classList.remove('active');
+            document.body.style.overflow = 'auto';
+        }
+
+        document.getElementById('searchInput').addEventListener('input', (e) => {
+            searchTerm = e.target.value;
+            renderRecipes();
+        });
+
+        document.querySelectorAll('.filter-btn').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+                e.target.classList.add('active');
+                currentFilter = e.target.dataset.cuisine;
+                renderRecipes();
+            });
+        });
+
+        document.getElementById('recipeModal').addEventListener('click', (e) => {
+            if (e.target.id === 'recipeModal') {
+                closeModal();
+            }
+        });
+
+        renderRecipes();
+    </script>
+</body>
+</html>
